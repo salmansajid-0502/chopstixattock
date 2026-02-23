@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chopstix · Attock City · WhatsApp ordering</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+    body {
+      background-color: #fefaf5;
+      color: #1e1e1e;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem;
+    }
+    /* header */
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .brand h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #c24d2c;
+      text-shadow: 2px 2px 0 #ffe2d4;
+      line-height: 1.1;
+    }
+    .brand .tagline {
+      font-size: 1.1rem;
+      background: #1e1e1e;
+      color: #f9e1d2;
+      display: inline-block;
+      padding: 0.3rem 2rem;
+      border-radius: 40px;
+      margin-top: 0.25rem;
+      font-weight: 500;
+    }
+    /* services cards */
+    .services {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+      margin: 2.5rem 0;
+    }
+    .service-card {
+      background: white;
+      border-radius: 28px;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 12px 22px -10px rgba(0,0,0,0.1);
+      flex: 1 1 180px;
+      max-width: 220px;
+      text-align: center;
+      border: 1px solid #ffddd0;
+      transition: 0.2s ease;
+    }
+    .service-card:hover {
+      transform: translateY(-5px);
+      border-color: #c24d2c;
+    }
+    .service-card i {
+      font-size: 2.5rem;
+      color: #c24d2c;
+      margin-bottom: 0.5rem;
+    }
+    .service-card h3 {
+      font-weight: 600;
+      font-size: 1.3rem;
+    }
+    .service-card p {
+      color: #4b4b4b;
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    /* cart icon – fixed & responsive */
+    .cart-icon {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #c24d2c;
+      color: white;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+      cursor: pointer;
+      z-index: 1000;
+      border: 2px solid white;
+      transition: transform 0.2s, width 0.2s, height 0.2s;
+    }
+    .cart-icon:hover {
+      transform: scale(1.05);
+    }
+    .cart-count {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #1e1e1e;
+      color: white;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      border: 2px solid white;
+    }
+    /* responsive cart icon on smaller screens */
+    @media (max-width: 640px) {
+      .cart-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.5rem;
+        top: 15px;
+        right: 15px;
+      }
+      .cart-count {
+        width: 22px;
+        height: 22px;
+        font-size: 0.8rem;
+        top: -4px;
+        right: -4px;
+      }
+    }
+    @media (max-width: 420px) {
+      .cart-icon {
+        width: 45px;
+        height: 45px;
+        font-size: 1.3rem;
+        top: 10px;
+        right: 10px;
+      }
+    }
+
+    /* cart panel */
+    .cart-panel {
+      position: fixed;
+      top: 0;
+      right: -400px;
+      width: 380px;
+      height: 100vh;
+      background: white;
+      box-shadow: -10px 0 30px rgba(0,0,0,0.2);
+      transition: right 0.3s ease;
+      z-index: 999;
+      padding: 2rem 1.5rem;
+      overflow-y: auto;
+      border-left: 4px solid #c24d2c;
+    }
+    .cart-panel.open {
+      right: 0;
+    }
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #c24d2c;
+      margin-bottom: 2rem;
+      border-bottom: 2px dashed #fad4c0;
+      padding-bottom: 0.5rem;
+    }
+    .close-cart {
+      background: none;
+      border: none;
+      font-size: 2rem;
+      cursor: pointer;
+      color: #5f4b43;
+    }
+    .cart-items {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff7f2;
+      padding: 0.8rem 1rem;
+      border-radius: 40px;
+      margin-bottom: 0.8rem;
+      border: 1px solid #f7cdb8;
+    }
+    .cart-item-info {
+      flex: 2;
+    }
+    .cart-item-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .cart-item-price {
+      color: #c24d2c;
+      font-weight: 700;
+    }
+    .cart-item-remove {
+      background: none;
+      border: none;
+      color: #b03e20;
+      font-size: 1.2rem;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+    .cart-total {
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-align: right;
+      margin: 1.5rem 0;
+      border-top: 2px solid #fad4c0;
+      padding-top: 1rem;
+    }
+    .wa-send-btn {
+      background: #25D366;
+      color: white;
+      border: none;
+      width: 100%;
+      padding: 1rem;
+      border-radius: 60px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 6px 14px rgba(37,211,102,0.4);
+    }
+    .wa-send-btn:hover {
+      background: #20b859;
+    }
+    .overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.3);
+      display: none;
+      z-index: 998;
+    }
+    .overlay.show {
+      display: block;
+    }
+
+    /* back to top button */
+    #backToTop {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      width: 55px;
+      height: 55px;
+      background: #c24d2c;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      font-size: 1.8rem;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+      display: none;  /* hidden by default */
+      align-items: center;
+      justify-content: center;
+      z-index: 997;
+      transition: background 0.2s, transform 0.2s;
+      border: 2px solid white;
+    }
+    #backToTop:hover {
+      background: #a33f22;
+      transform: scale(1.08);
+    }
+    @media (max-width: 640px) {
+      #backToTop {
+        width: 45px;
+        height: 45px;
+        font-size: 1.5rem;
+        bottom: 20px;
+        right: 20px;
+      }
+    }
+
+    /* menu sections */
+    .menu-section {
+      margin: 3rem 0 2.5rem;
+    }
+    .chapter {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #b03e20 0%, #d45d3a 100%);
+      color: white;
+      display: inline-block;
+      padding: 0.2rem 2rem 0.2rem 1.5rem;
+      border-radius: 0 40px 40px 0;
+      margin-bottom: 1.8rem;
+      letter-spacing: -0.3px;
+      box-shadow: 4px 4px 0 #fad4c0;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.8rem;
+    }
+    .menu-item {
+      background: white;
+      border-radius: 24px;
+      padding: 1.2rem 1.5rem;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.03);
+      border: 1px solid #f7cdb8;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+    }
+    .menu-item:hover {
+      border-color: #c24d2c;
+      box-shadow: 0 10px 22px -8px rgba(194,77,44,0.2);
+    }
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed #e2bbb0;
+      padding-bottom: 0.35rem;
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+    .item-price {
+      color: #c24d2c;
+      background: #fff0e8;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      font-size: 1rem;
+    }
+    .item-desc {
+      color: #3a2e2a;
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+      flex: 1;
+    }
+    .item-actions {
+      display: flex;
+      gap: 0.8rem;
+      margin-top: 0.5rem;
+    }
+    .btn-add, .btn-buy {
+      flex: 1;
+      padding: 0.5rem 0;
+      border: none;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-add {
+      background: #fff0e8;
+      color: #c24d2c;
+      border: 1px solid #c24d2c;
+    }
+    .btn-add:hover {
+      background: #c24d2c;
+      color: white;
+    }
+    .btn-buy {
+      background: #c24d2c;
+      color: white;
+      border: 1px solid #c24d2c;
+    }
+    .btn-buy:hover {
+      background: #a33f22;
+    }
+    /* map & contact */
+    .contact-map {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      background: #1e1e1e;
+      color: #f2e2d9;
+      border-radius: 40px;
+      padding: 2.2rem 2rem;
+      margin: 3rem 0 2rem;
+      align-items: center;
+    }
+    .map-container {
+      flex: 2 1 400px;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.5);
+    }
+    .map-container iframe {
+      width: 100%;
+      height: 260px;
+      border: 0;
+      display: block;
+    }
+    .contact-details {
+      flex: 1 1 240px;
+      text-align: center;
+    }
+    .phone-big {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #ffbb99;
+      letter-spacing: 1px;
+      margin: 1rem 0;
+    }
+    .phone-big i {
+      font-size: 2rem;
+      margin-right: 10px;
+      color: #faa67b;
+    }
+    .social-icons {
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+      margin: 1.8rem 0 0.5rem;
+    }
+    .social-icons a {
+      color: white;
+      background: #3a2e2a;
+      width: 48px;
+      height: 48px;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      transition: 0.2s;
+      text-decoration: none;
+    }
+    .social-icons a:hover {
+      background: #c24d2c;
+      transform: scale(1.08);
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #7a6a63;
+      margin-top: 2rem;
+      border-top: 1px solid #edd9cf;
+      padding-top: 1.5rem;
+    }
+    @media (max-width: 640px) {
+      .container { padding: 1rem; }
+      .brand h1 { font-size: 2.8rem; }
+      .chapter { font-size: 1.6rem; }
+      .cart-panel { width: 300px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cart-icon" id="cartIcon">
+    <i class="fas fa-shopping-cart"></i>
+    <span class="cart-count" id="cartCount">0</span>
+  </div>
+  <div class="overlay" id="overlay"></div>
+  <div class="cart-panel" id="cartPanel">
+    <div class="cart-header">
+      <span>🍜 your cart</span>
+      <button class="close-cart" id="closeCart"><i class="fas fa-times"></i></button>
+    </div>
+    <ul class="cart-items" id="cartItemsList"></ul>
+    <div class="cart-total" id="cartTotal">Total: Rs. 0</div>
+    <button class="wa-send-btn" id="sendWABtn"><i class="fab fa-whatsapp"></i> order via WhatsApp</button>
+  </div>
+
+  <!-- back to top button -->
+  <button id="backToTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+  <div class="container">
+    <!-- header -->
+    <div class="brand">
+      <h1>🍜 chopstix</h1>
+      <span class="tagline">attock city · whatsapp ordering</span>
+    </div>
+
+    <!-- services -->
+    <div class="services">
+      <div class="service-card"><i class="fas fa-motorcycle"></i><h3>free delivery</h3><p>Attock City • min 500 Rs</p></div>
+      <div class="service-card"><i class="fas fa-leaf"></i><h3>fresh daily</h3><p>local & imported</p></div>
+      <div class="service-card"><i class="fas fa-clock"></i><h3>30 min or less</h3><p>hot & fresh</p></div>
+    </div>
+
+    <!-- dynamic menu will be injected here via javascript -->
+    <div id="dynamicMenu"></div>
+
+    <!-- map & contact -->
+    <div class="contact-map">
+      <div class="map-container">
+        <iframe src="https://maps.google.com/maps?q=Attock%20City%20Pakistan&output=embed" allowfullscreen="" loading="lazy"></iframe>
+      </div>
+      <div class="contact-details">
+        <i class="fas fa-location-dot" style="font-size: 2rem; color: #faa67b;"></i>
+        <p style="margin: 0.5rem 0; font-weight: 300;">Attock City, Punjab</p>
+        <div class="phone-big"><i class="fas fa-phone-alt"></i> 8884334</div>
+        <p style="font-size: 0.9rem; background: #2f2a27; padding: 0.3rem 1rem; border-radius: 40px;">
+          <i class="fas fa-motorcycle"></i> call & order
+        </p>
+        <div class="social-icons">
+          <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+          <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span>© 2025 Chopstix Attock — add items to cart or buy now directly via WhatsApp</span>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- CONFIG ----------
+      const WHATSAPP_NUMBER = '928884334'; // +92 8884334
+      // ---------------------------------
+      // COMPLETE MENU DATA (flattened from the original)
+      const menuItems = [
+        // DUMPLINGS
+        { id: 'd1', name: 'Classic Chicken Dumplings (6 pcs)', description: 'Juicy chicken with herbs', price: 500, category: 'Dumplings' },
+        { id: 'd2', name: 'Classic Chicken Dumplings (12 pcs)', description: 'Juicy chicken with herbs', price: 900, category: 'Dumplings' },
+        { id: 'd3', name: 'Classic Chicken Dumplings (18 pcs)', description: 'Juicy chicken with herbs', price: 1400, category: 'Dumplings' },
+        { id: 'd4', name: 'Chicken & Veggie Dumplings (6 pcs)', description: 'Chicken, cabbage, carrot', price: 500, category: 'Dumplings' },
+        { id: 'd5', name: 'Chicken & Veggie Dumplings (12 pcs)', description: 'Chicken, cabbage, carrot', price: 900, category: 'Dumplings' },
+        { id: 'd6', name: 'Chicken & Veggie Dumplings (18 pcs)', description: 'Chicken, cabbage, carrot', price: 1400, category: 'Dumplings' },
+        { id: 'd7', name: 'Spicy Chicken Dumplings (6 pcs)', description: 'Hint of chilli kick', price: 500, category: 'Dumplings' },
+        { id: 'd8', name: 'Spicy Chicken Dumplings (12 pcs)', description: 'Hint of chilli kick', price: 900, category: 'Dumplings' },
+        { id: 'd9', name: 'Spicy Chicken Dumplings (18 pcs)', description: 'Hint of chilli kick', price: 1400, category: 'Dumplings' },
+        // KOREAN CORN DOGS (5 flavors x 3 styles)
+        { id: 'cd1', name: 'Flaming Cheetos (Half cheese/half sausage)', description: 'Cheetos crust, half cheese half sausage', price: 450, category: 'Korean Corn Dogs' },
+        { id: 'cd2', name: 'Flaming Cheetos (Full cheese)', description: 'Cheetos crust, full mozzarella', price: 550, category: 'Korean Corn Dogs' },
+        { id: 'cd3', name: 'Flaming Cheetos (Full chicken sausage)', description: 'Cheetos crust, full chicken sausage', price: 400, category: 'Korean Corn Dogs' },
+        { id: 'cd4', name: 'Potato (Half cheese/half sausage)', description: 'Crispy potato coating', price: 450, category: 'Korean Corn Dogs' },
+        { id: 'cd5', name: 'Potato (Full cheese)', description: 'Crispy potato, full cheese', price: 550, category: 'Korean Corn Dogs' },
+        { id: 'cd6', name: 'Potato (Full chicken sausage)', description: 'Crispy potato, chicken sausage', price: 400, category: 'Korean Corn Dogs' },
+        { id: 'cd7', name: 'Spicy (Half cheese/half sausage)', description: 'Spicy coating', price: 450, category: 'Korean Corn Dogs' },
+        { id: 'cd8', name: 'Spicy (Full cheese)', description: 'Spicy, full cheese', price: 550, category: 'Korean Corn Dogs' },
+        { id: 'cd9', name: 'Spicy (Full chicken sausage)', description: 'Spicy, chicken sausage', price: 400, category: 'Korean Corn Dogs' },
+        { id: 'cd10', name: 'Crunchy Ramen (Half cheese/half sausage)', description: 'Ramen-crunch coating', price: 500, category: 'Korean Corn Dogs' },
+        { id: 'cd11', name: 'Crunchy Ramen (Full cheese)', description: 'Ramen crunch, full cheese', price: 550, category: 'Korean Corn Dogs' },
+        { id: 'cd12', name: 'Crunchy Ramen (Full chicken sausage)', description: 'Ramen crunch, chicken sausage', price: 450, category: 'Korean Corn Dogs' },
+        { id: 'cd13', name: 'Cheese Bomb / Mozzarella (Half cheese/half sausage)', description: 'Extra mozzarella', price: 600, category: 'Korean Corn Dogs' },
+        { id: 'cd14', name: 'Cheese Bomb / Mozzarella (Full cheese)', description: 'Pure mozzarella bomb', price: 650, category: 'Korean Corn Dogs' },
+        { id: 'cd15', name: 'Cheese Bomb / Mozzarella (Full chicken sausage)', description: 'Mozzarella + sausage', price: 600, category: 'Korean Corn Dogs' },
+        // APPETIZERS
+        { id: 'app1', name: 'Sweet & Spicy Korean Chicken Bites (6 pcs)', description: 'Tender glazed chicken', price: 550, category: 'Appetizers' },
+        { id: 'app2', name: 'Thai Hot Sticky Wings (6 pcs)', description: 'Thai sticky chili sauce', price: 600, category: 'Appetizers' },
+        { id: 'app3', name: 'Crispy Chicken (2 pcs)', description: 'Golden-fried crunchy', price: 450, category: 'Appetizers' },
+        { id: 'app4', name: 'Korean French Fries', description: 'Spicy Korean sauce & sesame', price: 450, category: 'Appetizers' },
+        { id: 'app5', name: 'Crispy Potato Twister', description: 'Spiral-cut, house spices', price: 399, category: 'Appetizers' },
+        { id: 'app6', name: 'Chicken & Veggie Spring Rolls (10 pcs)', description: 'Fried or frozen option', price: 450, category: 'Appetizers' },
+        // NOODLES & RAMEN
+        { id: 'n1', name: 'Vegetable Chowmein', description: 'Wok-tossed with fresh vegetables', price: 600, category: 'Noodles & Ramen' },
+        { id: 'n2', name: 'Chicken Chowmein', description: 'Stir-fried with chicken & veg', price: 650, category: 'Noodles & Ramen' },
+        { id: 'n3', name: 'Ramen Noodles', description: 'Broth, veg, boiled egg', price: 1000, category: 'Noodles & Ramen' },
+        { id: 'n4', name: 'Korean Tteokbokki Ramen', description: 'Spicy rice cakes + ramen, egg', price: 1100, category: 'Noodles & Ramen' },
+        { id: 'n5', name: 'Chinese Oil Noodles', description: 'Chili oil, sesame paste', price: 600, category: 'Noodles & Ramen' },
+        // SOUPS (single & family)
+        { id: 's1', name: 'Chicken Dumpling Soup (Single)', description: 'Flavorful broth, dumplings', price: 450, category: 'Soups' },
+        { id: 's2', name: 'Chicken Dumpling Soup (Family)', description: 'Family portion', price: 999, category: 'Soups' },
+        { id: 's3', name: 'Chicken Corn Soup (Single)', description: 'Classic thick soup', price: 400, category: 'Soups' },
+        { id: 's4', name: 'Chicken Corn Soup (Family)', description: 'Family portion', price: 899, category: 'Soups' },
+        { id: 's5', name: 'Hot & Sour Soup (Single)', description: 'Spicy & tangy with chicken', price: 400, category: 'Soups' },
+        { id: 's6', name: 'Hot & Sour Soup (Family)', description: 'Family portion', price: 899, category: 'Soups' },
+        { id: 's7', name: 'Fish Crackers', description: 'Single serving, crispy', price: 200, category: 'Soups' },
+        // PASTA
+        { id: 'p1', name: 'Chicken Fettuccine Alfredo', description: 'Creamy cheese sauce, grilled chicken', price: 950, category: 'Pasta' },
+        { id: 'p2', name: 'White Penne Pasta w/ Chicken', description: 'Smooth white sauce, herbs', price: 850, category: 'Pasta' }
+      ];
+
+      // ---------- CART STATE ----------
+      let cart = [];  // each item: { id, name, price, quantity }
+
+      function addToCart(item) {
+        const existing = cart.find(i => i.id === item.id);
+        if (existing) {
+          existing.quantity += 1;
+        } else {
+          cart.push({ ...item, quantity: 1 });
+        }
+        renderCart();
+        updateCartIcon();
+      }
+
+      function removeFromCart(itemId) {
+        cart = cart.filter(i => i.id !== itemId);
+        renderCart();
+        updateCartIcon();
+      }
+
+      function updateCartIcon() {
+        const totalItems = cart.reduce((acc, i) => acc + i.quantity, 0);
+        document.getElementById('cartCount').innerText = totalItems;
+      }
+
+      function renderCart() {
+        const list = document.getElementById('cartItemsList');
+        const totalDiv = document.getElementById('cartTotal');
+        if (cart.length === 0) {
+          list.innerHTML = '<li style="text-align:center; color:#999; padding:1rem;">Your cart is empty</li>';
+          totalDiv.innerText = 'Total: Rs. 0';
+          return;
+        }
+        let html = '';
+        let total = 0;
+        cart.forEach(item => {
+          total += item.price * item.quantity;
+          html += `<li class="cart-item">
+            <div class="cart-item-info">
+              <div class="cart-item-name">${item.name} x${item.quantity}</div>
+              <div class="cart-item-price">Rs. ${item.price * item.quantity}</div>
+            </div>
+            <button class="cart-item-remove" data-id="${item.id}"><i class="fas fa-trash-can"></i></button>
+          </li>`;
+        });
+        list.innerHTML = html;
+        totalDiv.innerText = `Total: Rs. ${total}`;
+        // attach remove events
+        document.querySelectorAll('.cart-item-remove').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const id = e.currentTarget.dataset.id;
+            removeFromCart(id);
+          });
+        });
+      }
+
+      function generateWhatsAppText(fromCart = true, singleItem = null) {
+        let lines = ['Hello Chopstix, I’d like to order:'];
+        let total = 0;
+        if (singleItem) {
+          lines.push(`• ${singleItem.name} - Rs. ${singleItem.price}`);
+          total = singleItem.price;
+        } else if (fromCart) {
+          cart.forEach(item => {
+            lines.push(`• ${item.name} x${item.quantity} - Rs. ${item.price * item.quantity}`);
+            total += item.price * item.quantity;
+          });
+        }
+        lines.push(`Total: Rs. ${total}`);
+        lines.push('Thank you!');
+        return lines.join('\n');
+      }
+
+      function openWhatsApp(text) {
+        const encoded = encodeURIComponent(text);
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encoded}`, '_blank');
+      }
+
+      // ---------- RENDER MENU ----------
+      function renderMenu() {
+        const container = document.getElementById('dynamicMenu');
+        const categories = [...new Set(menuItems.map(i => i.category))];
+        let html = '';
+        categories.forEach(cat => {
+          html += `<div class="menu-section"><div class="chapter">${cat}</div><div class="menu-grid">`;
+          const items = menuItems.filter(i => i.category === cat);
+          items.forEach(item => {
+            html += `
+              <div class="menu-item" data-id="${item.id}">
+                <div class="item-header">
+                  <span>${item.name}</span>
+                  <span class="item-price">Rs. ${item.price}</span>
+                </div>
+                <div class="item-desc">${item.description}</div>
+                <div class="item-actions">
+                  <button class="btn-add add-to-cart"><i class="fas fa-cart-plus"></i> Add</button>
+                  <button class="btn-buy buy-now"><i class="fab fa-whatsapp"></i> Buy now</button>
+                </div>
+              </div>
+            `;
+          });
+          html += '</div></div>';
+        });
+        container.innerHTML = html;
+
+        // attach events
+        document.querySelectorAll('.add-to-cart').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const menuItemDiv = e.currentTarget.closest('.menu-item');
+            const id = menuItemDiv.dataset.id;
+            const item = menuItems.find(i => i.id === id);
+            addToCart(item);
+          });
+        });
+
+        document.querySelectorAll('.buy-now').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const menuItemDiv = e.currentTarget.closest('.menu-item');
+            const id = menuItemDiv.dataset.id;
+            const item = menuItems.find(i => i.id === id);
+            const msg = generateWhatsAppText(false, item);
+            openWhatsApp(msg);
+          });
+        });
+      }
+
+      // ---------- CART UI ----------
+      const cartIcon = document.getElementById('cartIcon');
+      const cartPanel = document.getElementById('cartPanel');
+      const overlay = document.getElementById('overlay');
+      const closeCart = document.getElementById('closeCart');
+      const sendWABtn = document.getElementById('sendWABtn');
+
+      function openCartPanel() {
+        cartPanel.classList.add('open');
+        overlay.classList.add('show');
+      }
+      function closeCartPanel() {
+        cartPanel.classList.remove('open');
+        overlay.classList.remove('show');
+      }
+      cartIcon.addEventListener('click', openCartPanel);
+      closeCart.addEventListener('click', closeCartPanel);
+      overlay.addEventListener('click', closeCartPanel);
+
+      sendWABtn.addEventListener('click', () => {
+        if (cart.length === 0) {
+          alert('Your cart is empty. Add some delicious items!');
+          return;
+        }
+        const msg = generateWhatsAppText(true, null);
+        openWhatsApp(msg);
+      });
+
+      // ---------- BACK TO TOP ----------
+      const backToTopBtn = document.getElementById('backToTop');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 300) {
+          backToTopBtn.style.display = 'flex';
+        } else {
+          backToTopBtn.style.display = 'none';
+        }
+      });
+      backToTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // init
+      renderMenu();
+      renderCart();
+      updateCartIcon();
+    })();
+  </script>
+</body>
+</html>
